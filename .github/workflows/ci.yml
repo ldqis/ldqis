@@ -149,7 +149,7 @@ jobs:
   e2e:
     name: E2E + a11y (Playwright + axe-core)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     needs: changes
     if: ${{ needs.changes.outputs.app == 'true' }}
     steps:
@@ -161,12 +161,24 @@ jobs:
           node-version-file: ".nvmrc"
           cache: npm
       - run: npm ci
-      # A stalled apt mirror can hang --with-deps until the job timeout; cap each try and retry.
-      - name: Install Playwright browsers
+      # A stalled apt mirror can hang install-deps until the job timeout; cap each try and retry.
+      # timeout runs as root so a timed-out try's apt-get dies with it and frees the dpkg lock.
+      - name: Install Playwright system dependencies
+        run: |
+          echo 'DPkg::Lock::Timeout "120";' | sudo tee /etc/apt/apt.conf.d/99dpkg-lock-timeout >/dev/null
+          for attempt in 1 2 3; do
+            sudo env "PATH=$PATH" timeout -k 15 90 npx playwright install-deps chromium && exit 0
+            echo "::warning::playwright install-deps attempt $attempt failed or timed out"
+            # Clear what a killed try leaves: a stray apt-get holding a lock, a half-configured dpkg.
+            sudo pkill -KILL -x apt-get || true
+            sudo dpkg --configure -a || true
+          done
+          exit 1
+      - name: Install Playwright Chromium
         run: |
           for attempt in 1 2 3; do
-            timeout -k 15 90 npx playwright install --with-deps chromium && exit 0
-            echo "::warning::playwright install attempt $attempt failed or timed out"
+            timeout -k 15 120 npx playwright install chromium && exit 0
+            echo "::warning::playwright chromium download attempt $attempt failed or timed out"
           done
           exit 1
       - name: Build site
