@@ -157,7 +157,9 @@ test.describe("admin", () => {
     },
     {
       name: "asset text-edit textarea",
-      sel: /\.wrapper\.(svelte-\w+)\s*\{display:contents;textarea/,
+      // The wrapper's textarea rule, nested (`textarea{`, `& textarea{`) or flattened, with
+      // declarations in any order: Sveltia's CSS minifier rewrites the rule's form.
+      sel: /\.wrapper\.(svelte-\w+)(?:\s*\{[^{}]*?(?:&\s*)?|\s+)textarea\s*\{[^{}]*?font-size:\s*var\(--sui-font-size-monospace\b/,
       html: (h: string) => `<div class="wrapper ${h}"><textarea></textarea></div>`,
       desktop: 14.4, // 0.9em of the 16px body here
     },
