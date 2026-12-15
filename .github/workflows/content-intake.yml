@@ -55,7 +55,7 @@ jobs:
       # research(2026-05): a GITHUB_TOKEN PR doesn't trigger ci.yml, so validate the
       # generated entry here. Must be `astro build` — `astro check` doesn't validate
       # content-collection schemas (withastro/astro#12417).
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
           cache: npm
