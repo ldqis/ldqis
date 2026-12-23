@@ -40,7 +40,7 @@ const researchAreas = [
   },
   {
     title: "Verifiable Mobile Security",
-    desc: "Building on the lab's shipped Android apps (Android System Security Evaluation and Detector of Unverified Apps on Google Play) into continuous verification for app supply-chain integrity.",
+    desc: "Building on the lab's shipped Android apps (System Security Evaluation on Google Play, and Detector of Unverified Apps) into continuous verification for app supply-chain integrity.",
   },
   {
     title: "Open-Source Tooling",
@@ -126,6 +126,10 @@ const projects = projectEntries
   .map((entry) => ({ ...entry.data, id: entry.id }));
 const research = projects.filter((p) => p.kind === "research");
 const software = projects.filter((p) => p.kind === "software");
+// Projects with public code; a project without a repository link is not counted as open source.
+const openSource = projects.filter((p) =>
+  p.links.some((l) => l.href.startsWith("https://github.com/")),
+);
 
 // Projects with an experiment database get a run count on their card; InteFL's record also
 // draws the hero strip.
@@ -201,9 +205,10 @@ const { current: currentTeam, alumni } = await loadPeople();
             so "over 20 years" rounds down. research(2026-06): the publication count is his whole imported record
             (src/data/publications-all.json, the figure /publications shows), which starts in 1981
             and includes books and chapters, so it is attributed to his record, not to the lab's
-            RIT years; "+" hedges OpenAlex coverage gaps. The project count is the collection. */}
+            RIT years; "+" hedges OpenAlex coverage gaps. The project count is the entries that
+            link a public repository. */}
         <p class="mt-8 max-w-[64ch] text-[15px] text-text-dim">
-          For over 20 years the lab has trained 25+ researchers and released {projects.length}{" "}
+          For over 20 years the lab has trained 25+ researchers and released {openSource.length}{" "}
           open-source projects, and Dr. Reznik's publication record spans {allPubs.length}+ papers,
           books, and chapters.
         </p>
