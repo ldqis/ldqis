@@ -22,4 +22,4 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false # uvx fetches one wheel; nothing worth caching
-      - run: uvx zizmor@1.25.2 .github/workflows/
+      - run: uvx zizmor@1.33.1 .github/workflows/
