@@ -13,7 +13,9 @@ const baseUrl = basePath(import.meta.env.BASE_URL);
 const linkStyle =
   "color: var(--color-rit-orange-text); border-color: color-mix(in oklab, var(--color-rit-orange) 8%, transparent);";
 
-const byYear = new Map<number, typeof allPubs>();
+// TypeScript reads the types from today's entries, where no CV citation has a link; one may.
+type Pub = Omit<(typeof allPubs)[number], "link"> & { link: string | null };
+const byYear = new Map<number, Pub[]>();
 for (const p of allPubs) {
   if (!byYear.has(p.year)) byYear.set(p.year, []);
   byYear.get(p.year)!.push(p);
