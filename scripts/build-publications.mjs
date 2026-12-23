@@ -270,6 +270,22 @@ for (const r of [...results].sort((a, b) => (a.citation ? 1 : 0) - (b.citation ?
   seen.add(key);
   deduped.push(r);
 }
+// Corrections for fields the lookups get wrong, checked against the publishers' records.
+const AUTHOR_FIXES = [
+  ["В. Крейнович", "V. Kreinovich"],
+  ["М. Beisenbi", "M. Beisenbi"],
+];
+const RECORD_FIXES = new Map([
+  // Not a registered DOI.
+  ["10.1109/ICWMC.2008", { doi: null, link: null }],
+  // Published at CAI 2023 and AIIoT 2024.
+  ["10.1109/cai54212.2023.00019", { year: 2023 }],
+  ["10.1109/aiiot61789.2024.10578970", { year: 2024 }],
+]);
+for (const r of deduped) {
+  Object.assign(r, RECORD_FIXES.get(r.doi));
+  for (const [from, to] of AUTHOR_FIXES) r.authors = r.authors?.replace(from, to) ?? null;
+}
 deduped.sort(
   (a, b) =>
     (b.year || 0) - (a.year || 0) || (a.title || a.citation).localeCompare(b.title || b.citation),
