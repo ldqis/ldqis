@@ -90,7 +90,7 @@ Limits of this setup:
   `main`, and the ruleset rejects them. Sveltia only greys those buttons out when GitHub reports
   classic branch protection, and `main` uses a ruleset instead. Uploading, replacing or
   editing a file there, or deleting one no entry uses, opens a pull request on a
-  `cms/@assets/<id>` branch, to publish like an entry (Sveltia 5.16). To delete a file an entry
+  `cms/=assets/<id>` branch, to publish like an entry (Sveltia 5.17.1). To delete a file an entry
   still uses, take it out of the entry and publish that first. Photos and images uploaded inside
   an entry go through its pull request.
 - **An SVG photo or cover saves but does not publish.** Sveltia refuses it because an SVG can
