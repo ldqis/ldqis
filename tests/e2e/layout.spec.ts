@@ -78,10 +78,10 @@ test.describe("admin", () => {
   // editor mounts. So this fetches the served bundle, takes its real scoped CSS and class
   // hashes, injects the CSS after our styles (as the bundle does), and renders stand-in
   // elements for its textbox rules. Coverage is limited to textboxes sized through
-  // --sui-textbox-font-size or --sui-font-size-monospace: the guard test fails if any
+  // --sui-textbox-font-size, the one variable we override: the guard test fails if any
   // input, textarea or contenteditable rule sizes its text another way, but it cannot see
   // elements Sveltia renders with no matching rule at all.
-  const SIZE_VARS = /var\(--sui-(textbox-font-size|font-size-monospace)\b/;
+  const SIZE_VAR = /var\(--sui-textbox-font-size\b/;
 
   // The `code:` template literals in the bundle, unescaped, each with balanced braces.
   function extractCss(bundle: string): string[] {
@@ -139,8 +139,8 @@ test.describe("admin", () => {
     },
     {
       name: "date-time input",
-      sel: /\binput\.(svelte-\w+)\s*\{/,
-      html: (h: string) => `<input type="datetime-local" class="${h}" />`,
+      sel: /\.date-time-input\.(svelte-\w+)\s*\{/,
+      html: (h: string) => `<input type="datetime-local" class="date-time-input ${h}" />`,
       desktop: 15,
     },
     {
@@ -156,12 +156,13 @@ test.describe("admin", () => {
       desktop: 15,
     },
     {
-      name: "asset text-edit textarea",
-      // The wrapper's textarea rule, nested (`textarea{`, `& textarea{`) or flattened, with
-      // declarations in any order: Sveltia's CSS minifier rewrites the rule's form.
-      sel: /\.wrapper\.(svelte-\w+)(?:\s*\{[^{}]*?(?:&\s*)?|\s+)textarea\s*\{[^{}]*?font-size:\s*var\(--sui-font-size-monospace\b/,
-      html: (h: string) => `<div class="wrapper ${h}"><textarea></textarea></div>`,
-      desktop: 14.4, // 0.9em of the 16px body here
+      // Edits text assets since Sveltia 5.8. The root takes the focus, so its size is the one
+      // iOS reads; the code inside is 0.9em of it.
+      name: "code editor",
+      sel: /\.lexical-root\.code\.(svelte-\w+)\s*\{/,
+      html: (h: string) =>
+        `<div class="lexical-root code ${h}" contenteditable="true"><code class="code-block">x</code></div>`,
+      desktop: 15,
     },
   ];
 
@@ -172,7 +173,7 @@ test.describe("admin", () => {
     await expect(page.getByText("Powered by")).toBeVisible();
     const bundle = await (await page.request.get("admin/cms/sveltia-cms.js")).text();
     const all = extractCss(bundle);
-    const css = all.filter((c) => SIZE_VARS.test(c)).join("\n");
+    const css = all.filter((c) => SIZE_VAR.test(c)).join("\n");
     const html = STAND_INS.map((r) => {
       const hash = css.match(r.sel)?.[1];
       expect(hash, `no Sveltia rule matches ${r.name}`).toBeTruthy();
@@ -191,12 +192,11 @@ test.describe("admin", () => {
   const sizes = (page: Page) =>
     page.evaluate(() =>
       [...document.body.children]
-        .map((el) => (el.matches("div.wrapper") ? el.querySelector("textarea")! : el))
         .filter((el) => el.matches("input, textarea, [contenteditable]"))
         .map((el) => parseFloat(getComputedStyle(el).fontSize)),
     );
 
-  test("every textbox rule sizes text through the two variables", async ({ page }) => {
+  test("every textbox rule sizes text through the textbox variable", async ({ page }) => {
     const all = await mountSveltiaTextboxes(page);
     const offenders: string[] = [];
     let checked = 0;
@@ -205,17 +205,17 @@ test.describe("admin", () => {
         const size = m[2].match(/(?:^|[;\s])font-size:([^;]*)/)?.[1];
         if (size === undefined) continue;
         const textbox = splitTop(m[1]).some((part) =>
-          /^(input|textarea)\b|^\.lexical-root\b|\[contenteditable|:is\([^)]*\b(input|textarea)\b/.test(
+          /^(input|textarea)\b|^\.(lexical-root|date-time-input)\b|\[contenteditable|:is\([^)]*\b(input|textarea)\b/.test(
             subject(part),
           ),
         );
         if (!textbox) continue;
         checked++;
-        if (!SIZE_VARS.test(size)) offenders.push(`${m[1].trim()} { font-size:${size} }`);
+        if (!SIZE_VAR.test(size)) offenders.push(`${m[1].trim()} { font-size:${size} }`);
       }
     }
     expect(checked).toBeGreaterThanOrEqual(STAND_INS.length - 1);
-    expect(offenders, "textbox rules that bypass the size variables").toEqual([]);
+    expect(offenders, "textbox rules that bypass the size variable").toEqual([]);
   });
 
   test("desktop keeps Sveltia's textbox sizes", async ({ page }) => {
