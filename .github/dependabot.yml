@@ -19,6 +19,10 @@ updates:
       # bare prefix; include:scope appends the scope -> "chore(deps):" (not doubled)
       prefix: "chore"
       include: "scope"
+    ignore:
+      # Remove once @astrojs/check and typescript-eslint both accept TypeScript 7; until then it cannot install.
+      - dependency-name: "typescript"
+        versions: [">=7"]
     groups:
       # @vitest/* peer-pins the exact vitest version, so a major must land as
       # one PR. First matching group wins; minor/patch still ride `npm` below.

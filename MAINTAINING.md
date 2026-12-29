@@ -84,12 +84,17 @@ checks are still running it arms GitHub auto-merge instead, and GitHub squash-me
 the editor once they pass, which triggers the deploy. This needs "Allow auto-merge" on in the
 repo settings, and no branch named plain `cms` (git cannot hold `cms` and `cms/...` at once).
 
-Two limits of this setup:
+Limits of this setup:
 
-- **The Assets page cannot save.** Uploading, renaming or deleting there commits straight to
-  `main`, and the ruleset rejects it. Sveltia only greys those buttons out when GitHub reports
-  classic branch protection, and `main` uses a ruleset instead. Photos and images uploaded inside
-  an entry go through its pull request and work.
+- **The Assets page cannot move or rename files, or change folders.** Those commit straight to
+  `main`, and the ruleset rejects them. Sveltia only greys those buttons out when GitHub reports
+  classic branch protection, and `main` uses a ruleset instead. Uploading, replacing or
+  editing a file there, or deleting one no entry uses, opens a pull request on a
+  `cms/@assets/<id>` branch, to publish like an entry (Sveltia 5.16). To delete a file an entry
+  still uses, take it out of the entry and publish that first. Photos and images uploaded inside
+  an entry go through its pull request.
+- **An SVG photo or cover saves but does not publish.** Sveltia refuses it because an SVG can
+  carry a script (5.15.1). Use PNG, JPEG or WebP.
 - **Publish right after Save can fail once.** If no check has started yet, Sveltia reports the
   merge as failed instead of waiting. Press Publish again a few seconds later.
 
